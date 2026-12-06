@@ -1,66 +1,4 @@
 
-<script>
-document.addEventListener("DOMContentLoaded",()=>{
-const tage=[
-["Jetzt haben wir Winterpause!","Aber die Vorfreude läuft weiter!"],
-["Was macht unser Quiz aus?","Gemeinsam mitraten und lachen!"],
-["Wie viele Meistersterne trägt Bayern?","Fünf!"],
-["Muss man alles wissen?","Nein, einfach mitmachen!"],
-["Leichte oder schwere Fragen?","Die Mischung macht es!"],
-["Morgen ist Heiligabend!","Zeit für unsere Familien."],
-["Frohe Weihnachten!","Genießt den Heiligabend!"],
-["Schöne Weihnachten!","Lasst es euch gut gehen!"],
-["Schon wieder Lust auf Fußball?","Aber selbstverständlich!"],
-["Wann wurde Bayern gegründet?","Im Jahr 1900!"],
-["Was sagen wir neuen Mitspielern?","Traut euch, ihr seid willkommen!"],
-["Die Winterpause wird kürzer.","Und die Vorfreude größer!"],
-["Was nehmen wir mit ins neue Jahr?","Unsere rot-weiße Leidenschaft!"],
-["Guten Rutsch!","Kommt gesund ins neue Jahr!"],
-["Frohes neues Jahr!","Bald geht es wieder los!"],
-["Pauli, bist du bereit?","Die Vorfreude ist riesig!"],
-["Wie heißt unsere Heimspielstätte?","Allianz Arena!"],
-["Muss man besonders schnell sein?","Nein, jeder richtige Tipp zählt!"],
-["Übermorgen geht es los!","Wir freuen uns auf euch!"],
-["Nur noch einmal schlafen!","Morgen ist das Quizfieber zurück!"]
-];
-const start=Date.parse("2026-12-18T19:00:00+01:00");
-const arena=Date.parse("2027-01-07T19:30:00+01:00");
-const ende=Date.parse("2027-01-07T20:00:00+01:00");
-const box=document.createElement("section");
-box.style.cssText="margin:24px auto;padding:18px;border:1px solid #b88a29;border-radius:20px;background:#ffffff05";
-document.getElementById("greeting").after(box);
-const style=document.createElement("style");
-style.textContent="@keyframes quizfall{to{transform:translateY(110vh) rotate(720deg)}}";
-document.head.append(style);
-let gefeiert=false;
-function extra(){
-const jetzt=Date.now();
-const tag=Math.min(19,Math.floor((jetzt-start)/86400000));
-box.hidden=tag<0||jetzt>=arena;
-if(!box.hidden){
-box.innerHTML="<h2 style='color:#f3cf72'>20 Tage Quizfieber</h2><p>Überraschung "+(tag+1)+" von 20</p><p><b>Armin:</b> "+tage[tag][0]+"</p><p><b>Pauli:</b> "+tage[tag][1]+"</p>";
-}
-if(jetzt>=arena&&jetzt<ende){
-document.getElementById("headline").textContent="Unsere Arena ist geöffnet!";
-document.getElementById("greeting").textContent="Um 20:00 Uhr geht es los!";
-}
-if(jetzt>=ende&&jetzt<ende+3600000&&!gefeiert){
-gefeiert=true;
-if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
-for(let i=0;i<100;i++){
-const e=document.createElement("div");
-e.style.cssText="position:fixed;top:-20px;pointer-events:none;z-index:99;width:9px;height:14px;left:"+Math.random()*100+"vw;background:"+["#e00022","#ffffff","#f3cf72"][i%3]+";animation:quizfall 4s "+Math.random()*2+"s linear forwards";
-document.body.append(e);
-setTimeout(()=>e.remove(),6500);
-}
-}
-}
-}
-extra();
-setInterval(extra,1000);
-});
-</script>
-
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -101,12 +39,27 @@ position:fixed;inset:0;pointer-events:none;
 background:radial-gradient(ellipse at top,#a5000022,transparent 65%);
 animation:glow 4s infinite alternate;
 }
+#daily{
+margin:24px auto;padding:18px;
+border:1px solid #b88a29;
+border-radius:20px;background:#ffffff05;
+}
+#daily h2{color:#f3cf72}
+#daily p{line-height:1.5}
+[hidden]{display:none!important}
+.confetti{
+position:fixed;top:-20px;pointer-events:none;
+z-index:99;width:9px;height:14px;
+animation:fall 4s linear forwards;
+}
 @keyframes glow{from{opacity:.3}to{opacity:1}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 @media(max-width:600px){
 .clock{grid-template-columns:repeat(2,1fr)}
 }
 @media(prefers-reduced-motion:reduce){
 .light{animation:none}
+.confetti{display:none}
 }
 </style>
 </head>
@@ -123,6 +76,12 @@ animation:glow 4s infinite alternate;
 <div class="unit"><span class="number" id="seconds">00</span><span class="label">Sekunden</span></div>
 </div>
 <p id="greeting"></p>
+<section id="daily" hidden>
+<h2>20 Tage Quizfieber</h2>
+<p id="dailyTitle"></p>
+<p id="armin"></p>
+<p id="pauli"></p>
+</section>
 <p>Donnerstag, 07. Januar 2027</p>
 <p>Arena-Eröffnung: 19:30 Uhr<br>Quiz-Neustart: 20:00 Uhr</p>
 <hr>
@@ -130,7 +89,9 @@ animation:glow 4s infinite alternate;
 <p>Armin &amp; Pauli</p>
 </main>
 <script>
-const target=new Date("2027-01-07T20:00:00+01:00").getTime();
+const start=Date.parse("2026-12-18T19:00:00+01:00");
+const arena=Date.parse("2027-01-07T19:30:00+01:00");
+const target=Date.parse("2027-01-07T20:00:00+01:00");
 const greetings={
 "24.12.":"Frohe Weihnachten wünschen Armin und Pauli!",
 "25.12.":"Frohe Weihnachten!",
@@ -138,20 +99,76 @@ const greetings={
 "31.12.":"Guten Rutsch wünschen Armin und Pauli!",
 "01.01.":"Ein frohes neues Jahr wünschen Armin und Pauli!"
 };
+const tage=[
+["Jetzt haben wir Winterpause!","Aber die Vorfreude läuft weiter!"],
+["Was macht unser Quiz aus?","Gemeinsam mitraten und lachen!"],
+["Wie viele Meistersterne trägt Bayern?","Fünf!"],
+["Muss man alles wissen?","Nein, einfach mitmachen!"],
+["Leichte oder schwere Fragen?","Die Mischung macht es!"],
+["Morgen ist Heiligabend!","Zeit für unsere Familien."],
+["Frohe Weihnachten!","Genießt den Heiligabend!"],
+["Schöne Weihnachten!","Lasst es euch gut gehen!"],
+["Schon wieder Lust auf Fußball?","Aber selbstverständlich!"],
+["Wann wurde Bayern gegründet?","Im Jahr 1900!"],
+["Was sagen wir neuen Mitspielern?","Traut euch, ihr seid willkommen!"],
+["Die Winterpause wird kürzer.","Und die Vorfreude größer!"],
+["Was nehmen wir mit ins neue Jahr?","Unsere rot-weiße Leidenschaft!"],
+["Guten Rutsch!","Kommt gesund ins neue Jahr!"],
+["Frohes neues Jahr!","Bald geht es wieder los!"],
+["Pauli, bist du bereit?","Die Vorfreude ist riesig!"],
+["Wie heißt unsere Heimspielstätte?","Allianz Arena!"],
+["Muss man besonders schnell sein?","Nein, jeder richtige Tipp zählt!"],
+["Übermorgen geht es los!","Wir freuen uns auf euch!"],
+["Nur noch einmal schlafen!","Morgen ist das Quizfieber zurück!"]
+];
+const el=id=>document.getElementById(id);
+let gefeiert=false;
+let letzterTag=-1;
+function konfetti(){
+if(gefeiert)return;
+gefeiert=true;
+if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+for(let i=0;i<100;i++){
+const e=document.createElement("div");
+e.className="confetti";
+e.style.left=Math.random()*100+"vw";
+e.style.background=["#e00022","#ffffff","#f3cf72"][i%3];
+e.style.animationDelay=Math.random()*2+"s";
+document.body.append(e);
+setTimeout(()=>e.remove(),6500);
+}
+}
 function update(){
 const now=new Date();
+const jetzt=now.getTime();
+const remaining=target-jetzt;
 const date=new Intl.DateTimeFormat("de-DE",{
-timeZone:"Europe/Berlin",day:"2-digit",month:"2-digit"
+timeZone:"Europe/Berlin",
+day:"2-digit",month:"2-digit"
 }).format(now);
-const remaining=target-now.getTime();
-const greeting=document.getElementById("greeting");
+const tag=Math.min(19,Math.floor((jetzt-start)/86400000));
+el("daily").hidden=tag<0||jetzt>=arena;
+if(tag>=0&&jetzt<arena&&tag!==letzterTag){
+el("dailyTitle").textContent="Überraschung "+(tag+1)+" von 20";
+el("armin").textContent="Armin: "+tage[tag][0];
+el("pauli").textContent="Pauli: "+tage[tag][1];
+letzterTag=tag;
+}
 if(remaining<=0){
-document.getElementById("clock").style.display="none";
-document.getElementById("headline").textContent="Das Quizfieber ist zurück!";
-greeting.textContent="Die Winterpause ist vorbei!";
+el("clock").hidden=true;
+el("headline").textContent="Das Quizfieber ist zurück!";
+el("greeting").textContent="Die Winterpause ist vorbei!";
+if(jetzt<target+3600000)konfetti();
 return;
 }
-greeting.textContent=greetings[date]||"Die Winterpause läuft. Das Quizfieber bleibt!";
+if(jetzt>=arena){
+el("headline").textContent="Unsere Arena ist geöffnet!";
+el("greeting").textContent="Um 20:00 Uhr geht es los!";
+}else{
+el("headline").textContent="Der Moment rückt näher …";
+el("greeting").textContent=greetings[date]||
+"Die Winterpause läuft. Das Quizfieber bleibt!";
+}
 const s=Math.ceil(remaining/1000);
 const values={
 days:Math.floor(s/86400),
@@ -160,7 +177,7 @@ minutes:Math.floor(s/60)%60,
 seconds:s%60
 };
 for(const key in values){
-document.getElementById(key).textContent=String(values[key]).padStart(2,"0");
+el(key).textContent=String(values[key]).padStart(2,"0");
 }
 }
 update();
