@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Der Moment rückt näher …</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;min-height:100vh;display:grid;place-items:center;
+background:radial-gradient(ellipse at top,#310911,#070709 65%);
+color:#f7f2e8;font-family:system-ui,sans-serif;
+}
+main{
+width:min(95%,1000px);padding:30px 20px;text-align:center;
+background:#0c0c10c2;border:1px solid #b88a29;
+border-radius:28px;box-shadow:0 0 50px #8f081744;
+}
+.brand{color:#f3cf72;font-weight:bold}
+h1{font-size:clamp(32px,6vw,75px);margin:25px 0}
+hr{border:0;height:1px;background:linear-gradient(90deg,transparent,#f3cf72,transparent)}
+.clock{
+display:grid;grid-template-columns:repeat(4,1fr);
+gap:12px;margin:30px 0;
+}
+.unit{
+border:1px solid #f3cf7233;border-radius:20px;
+padding:25px 5px;background:#ffffff05;
+}
+.number{
+display:block;font-size:clamp(38px,7vw,80px);
+font-weight:900;font-variant-numeric:tabular-nums;
+}
+.label{color:#bdb7aa;text-transform:uppercase;font-size:13px}
+#greeting{color:#f3cf72;font-weight:bold}
+.light{
+position:fixed;inset:0;pointer-events:none;
+background:radial-gradient(ellipse at top,#a5000022,transparent 65%);
+animation:glow 4s infinite alternate;
+}
+@keyframes glow{from{opacity:.3}to{opacity:1}}
+@media(max-width:600px){
+.clock{grid-template-columns:repeat(2,1fr)}
+}
+@media(prefers-reduced-motion:reduce){
+.light{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="light"></div>
+<main>
+<p class="brand">#FCBQuizFieber2staffel</p>
+<h1 id="headline">Der Moment rückt näher …</h1>
+<hr>
+<div class="clock" id="clock">
+<div class="unit"><span class="number" id="days">00</span><span class="label">Tage</span></div>
+<div class="unit"><span class="number" id="hours">00</span><span class="label">Stunden</span></div>
+<div class="unit"><span class="number" id="minutes">00</span><span class="label">Minuten</span></div>
+<div class="unit"><span class="number" id="seconds">00</span><span class="label">Sekunden</span></div>
+</div>
+<p id="greeting"></p>
+<p>Donnerstag, 07. Januar 2027</p>
+<p>Arena-Eröffnung: 19:30 Uhr<br>Quiz-Neustart: 20:00 Uhr</p>
+<hr>
+<p>Eine Saison. Viele Fragen. Eine Leidenschaft.</p>
+<p>Armin &amp; Pauli</p>
+</main>
+<script>
+const target=new Date("2027-01-07T20:00:00+01:00").getTime();
+const greetings={
+"24.12.":"Frohe Weihnachten wünschen Armin und Pauli!",
+"25.12.":"Frohe Weihnachten!",
+"26.12.":"Schöne Weihnachtsfeiertage!",
+"31.12.":"Guten Rutsch wünschen Armin und Pauli!",
+"01.01.":"Ein frohes neues Jahr wünschen Armin und Pauli!"
+};
+function update(){
+const now=new Date();
+const date=new Intl.DateTimeFormat("de-DE",{
+timeZone:"Europe/Berlin",day:"2-digit",month:"2-digit"
+}).format(now);
+const remaining=target-now.getTime();
+const greeting=document.getElementById("greeting");
+if(remaining<=0){
+document.getElementById("clock").style.display="none";
+document.getElementById("headline").textContent="Das Quizfieber ist zurück!";
+greeting.textContent="Die Winterpause ist vorbei!";
+return;
+}
+greeting.textContent=greetings[date]||"Die Winterpause läuft. Das Quizfieber bleibt!";
+const s=Math.ceil(remaining/1000);
+const values={
+days:Math.floor(s/86400),
+hours:Math.floor(s/3600)%24,
+minutes:Math.floor(s/60)%60,
+seconds:s%60
+};
+for(const key in values){
+document.getElementById(key).textContent=String(values[key]).padStart(2,"0");
+}
+}
+update();
+setInterval(update,1000);
+</script>
+</body>
+</html>
